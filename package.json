@@ -1,0 +1,16 @@
+{
+  "name": "staff-arcade",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Molex 年会初试 · 跳一跳 / 鲤跃龙门双游戏挑战",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/api.test.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "license": "MIT"
+}

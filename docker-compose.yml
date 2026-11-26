@@ -1,0 +1,17 @@
+services:
+  arcade:
+    build: .
+    image: staff-arcade:latest
+    container_name: staff-arcade
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # 留空则首次启动自动生成密码，保存在 ./data/admin-password.txt
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      DAILY_LIMIT: "${DAILY_LIMIT:-3}"
+      JUMP_DURATION_SECONDS: "${JUMP_DURATION_SECONDS:-90}"
+      FLAPPY_DURATION_SECONDS: "${FLAPPY_DURATION_SECONDS:-90}"
+      GAME_TIMEZONE: "${GAME_TIMEZONE:-Asia/Shanghai}"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

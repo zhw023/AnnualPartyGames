@@ -1,0 +1,17 @@
+{
+  "name": "Molex 年会初试",
+  "short_name": "年会初试",
+  "description": "跳一跳、鲤跃龙门双游戏挑战，每款每日三次，成绩自动记录。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050813",
+  "theme_color": "#050813",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

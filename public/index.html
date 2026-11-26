@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050813">
+  <meta name="description" content="Molex 年会初试：跳一跳、鲤跃龙门、2048、贪吃蛇四款游戏挑战，每款每日三次，成绩自动记录。">
+  <title>Molex 年会初试</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="scanlines"></div>
+    <div class="lantern-deco lantern-left" aria-hidden="true"><span></span></div>
+    <div class="lantern-deco lantern-right" aria-hidden="true"><span></span></div>
+    <div class="gold-spark spark-a" aria-hidden="true"></div>
+    <div class="gold-spark spark-b" aria-hidden="true"></div>
+    <div class="gold-spark spark-c" aria-hidden="true"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Molex 年会初试首页">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span class="brand-text"><strong>Molex 年会初试</strong><small>ANNUAL MEETING · 2026</small></span>
+    </a>
+    <div class="topbar-actions">
+      <span class="season-tag"><span class="live-dot"></span>年会初试</span>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭音效" aria-pressed="true" title="音效">
+        <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+      </button>
+      <button class="ghost-btn" id="rulesBtn" type="button">玩法说明</button>
+      <button class="ghost-btn hidden" id="logoutBtn" type="button">退出</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- 登录 / 首页 -->
+    <section class="screen screen-login active" id="screen-login">
+      <div class="hero">
+        <div class="eyebrow"><span class="pulse-dot"></span>Molex 年会初试 · 四款游戏挑战</div>
+        <h1>年会初试<br><span>一鸣惊人</span></h1>
+        <p class="hero-copy">跳一跳、鲤跃龙门、2048、贪吃蛇，四款小游戏为你热身。蓄力起跳、点击起飞、滑动合并，拿下属于你的年会高光时刻。</p>
+        <div class="hero-facts">
+          <div><b>4</b><span>挑战项目</span></div>
+          <div><b>3</b><span>每日次数</span></div>
+          <div><b>TOP</b><span>年会榜单</span></div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit orbit-a"></div>
+          <div class="orbit orbit-b"></div>
+          <div class="orbit orbit-c"></div>
+          <div class="core"><span>PLAY</span></div>
+        </div>
+      </div>
+
+      <div class="login-card panel">
+        <div class="panel-kicker">PLAYER ACCESS</div>
+        <h2>登记入场</h2>
+        <p class="panel-sub">输入你的工号与姓名，成绩将自动记录。</p>
+        <form id="loginForm" novalidate>
+          <label class="field">
+            <span>工号</span>
+            <input id="employeeNo" name="employeeNo" type="text" maxlength="32" placeholder="例如 A1024"
+                   autocomplete="username" spellcheck="false" autocapitalize="off" required>
+          </label>
+          <label class="field">
+            <span>姓名</span>
+            <input id="playerName" name="name" type="text" maxlength="20" placeholder="请输入真实姓名"
+                   autocomplete="name" required>
+          </label>
+          <button class="btn btn-primary btn-block" id="loginBtn" type="submit">
+            <span>进入游戏厅</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+          <p class="form-note" id="loginNote">首次登录将自动创建档案，工号与姓名需保持一致。</p>
+        </form>
+      </div>
+
+      <aside class="board panel login-board" aria-labelledby="loginBoardTitle">
+        <div class="panel-head">
+          <h3 id="loginBoardTitle">今日 TOP 5</h3>
+          <span class="live-dot">LIVE</span>
+        </div>
+        <div class="tabs mini-tabs" id="loginGameTabs" role="tablist" aria-label="选择排行榜游戏">
+          <button class="tab active" type="button" data-game="jump" role="tab" aria-selected="true">跳一跳</button>
+          <button class="tab" type="button" data-game="flappy" role="tab" aria-selected="false">鲤跃龙门</button>
+          <button class="tab" type="button" data-game="g2048" role="tab" aria-selected="false">2048</button>
+          <button class="tab" type="button" data-game="snake" role="tab" aria-selected="false">贪吃蛇</button>
+        </div>
+        <ol class="rank-list" id="loginBoard"><li class="empty">加载中…</li></ol>
+        <p class="board-foot">每款游戏独立排名</p>
+      </aside>
+    </section>
+
+    <!-- 游戏大厅 -->
+    <section class="screen" id="screen-lobby">
+      <div class="player-strip panel">
+        <div class="avatar" id="avatar">员</div>
+        <div class="player-id">
+          <span class="mini">PLAYER</span>
+          <h2 id="lobbyName">—</h2>
+          <p>工号 <span id="lobbyNo">—</span></p>
+        </div>
+        <div class="attempts">
+          <span class="mini">今日总战绩</span>
+          <div class="total-attempts"><b id="totalPlays">0</b><span>次已使用</span></div>
+        </div>
+        <div class="best">
+          <span class="mini">今日剩余</span>
+          <b id="lobbyRemaining">9</b>
+        </div>
+      </div>
+
+      <div class="hub-head">
+        <div>
+          <div class="panel-kicker">CHOOSE YOUR GAME</div>
+          <h2>今天玩哪一款？</h2>
+          <p>每款游戏每天 3 次机会，分别计数、分别排名。开局即消耗一次。</p>
+        </div>
+        <div class="hub-badge"><span class="live-dot"></span>四款游戏 · 每个游戏每日 3 次</div>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="game-cards" id="gameCards">
+          <article class="game-card game-jump" data-game-card="jump">
+            <div class="game-art art-jump" aria-hidden="true">
+              <span class="art-platform p1"></span>
+              <span class="art-platform p2"></span>
+              <span class="art-platform p3"></span>
+              <span class="art-cube"></span>
+            </div>
+            <div class="game-content">
+              <div class="game-meta"><span class="game-kicker">JUMP</span><span class="game-duration" data-duration>90 秒</span></div>
+              <h3>跳一跳</h3>
+              <p>按住蓄力，松手起跳。落在平台中心，得分翻倍。</p>
+              <div class="game-numbers">
+                <div><span>今日最佳</span><b data-best>0</b></div>
+                <div><span>剩余次数</span><b data-remaining>3</b></div>
+              </div>
+              <button class="btn game-play" type="button" data-start="jump">
+                <span>开始挑战</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="game-card game-flappy" data-game-card="flappy">
+            <div class="game-art art-flappy" aria-hidden="true">
+              <span class="flappy-pipe fp1"></span>
+              <span class="flappy-pipe fp2"></span>
+              <span class="flappy-koi"></span>
+              <span class="flappy-moon"></span>
+            </div>
+            <div class="game-content">
+              <div class="game-meta"><span class="game-kicker">FLAPPY</span><span class="game-duration" data-duration>90 秒</span></div>
+              <h3>鲤跃龙门</h3>
+              <p>点击屏幕让锦鲤向上飞，穿过龙门柱，每根 +10 分。</p>
+              <div class="game-numbers">
+                <div><span>今日最佳</span><b data-best>0</b></div>
+                <div><span>剩余次数</span><b data-remaining>3</b></div>
+              </div>
+              <button class="btn game-play" type="button" data-start="flappy">
+                <span>开始挑战</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="game-card game-2048" data-game-card="g2048">
+            <div class="game-art art-2048" aria-hidden="true">
+              <span class="art-tile t2">2</span>
+              <span class="art-tile t4">4</span>
+              <span class="art-tile t8">8</span>
+              <span class="art-tile t16">16</span>
+            </div>
+            <div class="game-content">
+              <div class="game-meta"><span class="game-kicker">2048</span><span class="game-duration" data-duration>120 秒</span></div>
+              <h3>2048</h3>
+              <p>上下左右滑动合并相同数字，撞出 2048，分数按合并累加。</p>
+              <div class="game-numbers">
+                <div><span>今日最佳</span><b data-best>0</b></div>
+                <div><span>剩余次数</span><b data-remaining>3</b></div>
+              </div>
+              <button class="btn game-play" type="button" data-start="g2048">
+                <span>开始挑战</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="game-card game-snake" data-game-card="snake">
+            <div class="game-art art-snake" aria-hidden="true">
+              <span class="snake-dot d1"></span>
+              <span class="snake-dot d2"></span>
+              <span class="snake-dot d3"></span>
+              <span class="snake-dot d4"></span>
+              <span class="snake-dot d5"></span>
+              <span class="snake-food"></span>
+            </div>
+            <div class="game-content">
+              <div class="game-meta"><span class="game-kicker">SNAKE</span><span class="game-duration" data-duration>90 秒</span></div>
+              <h3>贪吃蛇</h3>
+              <p>方向键、WASD 或滑动屏幕转向，吃到食物变长加速，每颗 +10 分。</p>
+              <div class="game-numbers">
+                <div><span>今日最佳</span><b data-best>0</b></div>
+                <div><span>剩余次数</span><b data-remaining>3</b></div>
+              </div>
+              <button class="btn game-play" type="button" data-start="snake">
+                <span>开始挑战</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <aside class="board lobby-board" aria-labelledby="lobbyBoardTitle">
+          <div class="panel-head">
+            <h3 id="lobbyBoardTitle">排行榜</h3>
+            <div class="tabs" role="tablist" aria-label="排行榜范围">
+              <button class="tab active" type="button" data-scope="today" role="tab" aria-selected="true">今日</button>
+              <button class="tab" type="button" data-scope="all" role="tab" aria-selected="false">总榜</button>
+            </div>
+          </div>
+          <div class="tabs game-tabs" id="lobbyGameTabs" role="tablist" aria-label="排行榜游戏">
+            <button class="tab active" type="button" data-game="jump" role="tab" aria-selected="true">跳一跳</button>
+            <button class="tab" type="button" data-game="flappy" role="tab" aria-selected="false">鲤跃龙门</button>
+            <button class="tab" type="button" data-game="g2048" role="tab" aria-selected="false">2048</button>
+            <button class="tab" type="button" data-game="snake" role="tab" aria-selected="false">贪吃蛇</button>
+          </div>
+          <ol class="rank-list" id="lobbyBoard"></ol>
+          <p class="board-foot">每位玩家取该游戏最高分参与排名</p>
+        </aside>
+      </div>
+
+      <div class="history panel">
+        <div class="panel-head">
+          <h3>我的最近成绩</h3>
+          <span class="muted" id="historyCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="historyTable">
+            <thead><tr><th>时间</th><th>游戏</th><th>得分</th><th>详情</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="historyEmpty">还没有成绩，挑一款游戏开始吧。</p>
+      </div>
+    </section>
+
+    <!-- 游戏 -->
+    <section class="screen screen-game" id="screen-game">
+      <div class="game-head">
+        <span class="game-badge" id="gameBadge">跳一跳</span>
+        <span class="game-sub" id="gameSub">按住蓄力，松手起跳</span>
+      </div>
+      <div class="game-hud">
+        <div class="hud-block">
+          <span>得分</span>
+          <b id="hudScore">0</b>
+        </div>
+        <div class="hud-center" id="hudCenter">
+          <b id="hudPrimary">跳跃 0</b>
+          <small id="hudSecondary">完美 0</small>
+        </div>
+        <div class="hud-time">
+          <span>剩余</span>
+          <b id="hudClock">1:30</b>
+        </div>
+      </div>
+      <div class="timebar" aria-hidden="true"><i id="timebarFill"></i></div>
+      <div class="stage-wrap" id="stageWrap">
+        <div class="game-stage" id="gameStage"></div>
+      </div>
+      <p class="game-tip" id="gameTip">按住屏幕 / 空格蓄力，松手起跳</p>
+    </section>
+
+    <!-- 结算 -->
+    <section class="screen screen-result" id="screen-result">
+      <div class="result-card panel">
+        <div class="result-head">
+          <div class="result-badge" id="resultGameName">跳一跳</div>
+          <div class="panel-kicker">ROUND COMPLETE</div>
+          <h2>挑战结束</h2>
+          <p id="resultStatus">成绩上传中…</p>
+        </div>
+        <div class="score-orb">
+          <span>本局得分</span>
+          <b id="resultScore">0</b>
+          <i>POINTS</i>
+        </div>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-meta">
+          <div><span id="resultRankLabel">今日排名</span><b id="resultRank">—</b></div>
+          <div><span>今日最佳</span><b id="resultBest">—</b></div>
+          <div><span>本游戏剩余</span><b id="resultRemaining">—</b></div>
+        </div>
+        <div class="result-actions">
+          <button id="againBtn" class="btn btn-primary" type="button">再玩一次</button>
+          <button id="backBtn" class="btn btn-ghost" type="button">换个游戏</button>
+          <button id="retryBtn" class="btn btn-primary hidden" type="button">重新提交成绩</button>
+        </div>
+        <p class="fineprint" id="resultNote"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Molex 年会初试 · 内部娱乐</span>
+    <span class="footer-dot"></span>
+    <span>成绩以服务器记录为准</span>
+    <span class="footer-dot"></span>
+    <a href="/admin">管理后台</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-card panel">
+      <button class="modal-close" type="button" data-close="1" aria-label="关闭">×</button>
+      <div class="panel-kicker">HOW TO PLAY</div>
+      <h2 id="rulesTitle">玩法说明</h2>
+      <ul class="rules-list">
+        <li><span class="rule-key gold">跳</span><p><b>跳一跳</b>按住屏幕或空格蓄力，松手起跳。落到平台上 +1，落到平台中心额外 +2。</p></li>
+        <li><span class="rule-key red">鲤</span><p><b>鲤跃龙门</b>点击屏幕 / 空格让锦鲤向上飞，穿过一根龙门柱 +10 分。撞柱、撞顶或落地即结束。</p></li>
+        <li><span class="rule-key cyan">数</span><p><b>2048</b>滑动屏幕或按方向键 / WASD 合并相同数字，合并所得计入总分。棋盘无处可走即结束。</p></li>
+        <li><span class="rule-key cyan">蛇</span><p><b>贪吃蛇</b>方向键 / WASD / 滑动屏幕转向，每吃一颗食物 +10 分并加速。撞墙或咬到自己即结束。</p></li>
+        <li><span class="rule-key mute">⏱</span><p><b>每日次数</b>每款游戏每天 3 次，分别计算；点击开始即消耗一次，未完成的局也会计入。</p></li>
+      </ul>
+      <button class="btn btn-primary btn-block" type="button" data-close="1">明白了</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050813">
+  <meta name="robots" content="noindex,nofollow">
+  <title>成绩控制台 · Molex 年会初试</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body class="admin-body">
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="scanlines"></div>
+    <div class="lantern-deco lantern-left" aria-hidden="true"><span></span></div>
+    <div class="lantern-deco lantern-right" aria-hidden="true"><span></span></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="返回游戏">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span class="brand-text"><strong>Molex 年会初试</strong><small>ANNUAL MEETING · 2026</small></span>
+    </a>
+    <div class="topbar-actions">
+      <span class="season-tag"><span class="live-dot"></span>年会初试 · 管理员</span>
+      <a class="ghost-btn" href="/">返回游戏</a>
+      <button class="ghost-btn hidden" id="adminLogout" type="button">退出登录</button>
+    </div>
+  </header>
+
+  <main class="shell admin-shell">
+    <section class="admin-login" id="adminLoginView">
+      <div class="admin-login-card panel">
+        <div class="panel-kicker">ADMIN CONSOLE</div>
+        <h1>年会初试 · 成绩控制台</h1>
+        <p class="panel-sub">查看各款游戏成绩、排行榜并导出 Excel 可读的 CSV 文件。</p>
+        <form id="adminForm" novalidate>
+          <label class="field">
+            <span>管理员密码</span>
+            <input id="adminPassword" type="password" maxlength="128" placeholder="请输入管理员密码"
+                   autocomplete="current-password" required>
+          </label>
+          <button class="btn btn-primary btn-block" id="adminLoginBtn" type="submit">
+            <span>进入控制台</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+          <p class="form-note" id="adminLoginNote">首次启动时密码会自动生成，保存在服务器 data/admin-password.txt。</p>
+        </form>
+      </div>
+      <div class="admin-aside" aria-hidden="true">
+        <div class="admin-aside-line"><span>01</span><p>每日成绩自动归档</p></div>
+        <div class="admin-aside-line"><span>02</span><p>按日期 / 工号 / 姓名筛选</p></div>
+        <div class="admin-aside-line"><span>03</span><p>一键导出 CSV，Excel 直接打开</p></div>
+      </div>
+    </section>
+
+    <section class="admin-dash hidden" id="adminDashView">
+      <div class="admin-heading">
+        <div>
+          <div class="panel-kicker">ADMIN CONSOLE</div>
+          <h1>年会初试 · 成绩控制台</h1>
+          <p id="adminSubtitle">每日挑战数据与成绩导出</p>
+        </div>
+        <div class="admin-heading-actions">
+          <button class="btn btn-ghost" id="refreshBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+            刷新
+          </button>
+          <button class="btn btn-primary" id="exportBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            导出 CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card panel">
+          <span class="stat-label">参与人数</span>
+          <b id="statParticipants">0</b>
+          <small id="statParticipantsNote">今日有挑战记录的人数</small>
+        </div>
+        <div class="stat-card panel">
+          <span class="stat-label">挑战次数</span>
+          <b id="statAttempts">0</b>
+          <small id="statAttemptsNote">已完成 0 局</small>
+        </div>
+        <div class="stat-card panel">
+          <span class="stat-label">平均分</span>
+          <b id="statAvg">0</b>
+          <small id="statAvgNote">按已完成局计算</small>
+        </div>
+        <div class="stat-card panel accent">
+          <span class="stat-label">最高分</span>
+          <b id="statHigh">0</b>
+          <small id="statHighNote">—</small>
+        </div>
+      </div>
+
+      <div class="filter-bar panel">
+        <label class="filter-field">
+          <span>游戏</span>
+          <select id="gameFilter">
+            <option value="">全部游戏</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>日期</span>
+          <input type="date" id="filterDate">
+        </label>
+        <div class="quick-dates">
+          <button class="chip active" id="todayBtn" type="button">今天</button>
+          <button class="chip" id="allBtn" type="button">全部</button>
+        </div>
+        <label class="filter-field grow">
+          <span>搜索</span>
+          <input type="search" id="searchInput" maxlength="50" placeholder="输入工号或姓名">
+        </label>
+        <button class="btn btn-ghost" id="searchBtn" type="button">查询</button>
+      </div>
+
+      <details class="admin-tools panel">
+        <summary>
+          <span>员工姓名修正</span>
+          <small>首次登记时姓名填错，可在这里更正</small>
+        </summary>
+        <form class="rename-form" id="renameForm">
+          <label class="filter-field">
+            <span>工号</span>
+            <input id="renameNo" type="text" maxlength="32" placeholder="例如 A1024" spellcheck="false" required>
+          </label>
+          <label class="filter-field grow">
+            <span>新姓名</span>
+            <input id="renameName" type="text" maxlength="20" placeholder="输入正确的姓名" required>
+          </label>
+          <button class="btn btn-ghost" id="renameBtn" type="submit">保存修正</button>
+        </form>
+        <p class="tool-hint">修正后会同步更新该工号所有历史成绩中显示的姓名。</p>
+      </details>
+
+      <div class="records panel">
+        <div class="panel-head">
+          <h3>成绩记录</h3>
+          <span class="muted" id="recordSummary">—</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table admin-table">
+            <thead>
+              <tr>
+                <th>提交时间</th>
+                <th>游戏</th>
+                <th>工号</th>
+                <th>姓名</th>
+                <th>得分</th>
+                <th>详情</th>
+                <th>当日第几次</th>
+                <th>当日排名</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="recordsEmpty">没有符合条件的成绩记录</p>
+        <div class="pager" id="pager">
+          <span id="pageInfo">第 1 / 1 页</span>
+          <div class="pager-actions">
+            <button class="ghost-btn" id="prevBtn" type="button">上一页</button>
+            <button class="ghost-btn" id="nextBtn" type="button">下一页</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="admin-footnote">
+        所有时间按服务器设置的比赛时区显示。CSV 使用 UTF-8 编码并带 BOM，可直接用 Excel 打开。
+      </p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
